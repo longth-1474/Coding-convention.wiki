@@ -914,90 +914,55 @@ Khi thực hiện lựa chọn giữa một biểu thức phức tạp sử dụ
 
 ### Loops on ranges
 
-Use the until function to loop over an open range:
+Sử dụng hàm `until` cho việc lặp từ vị trí đầu tiên đến phạm vi cho phép của toán tử lặp:
 
+```kotlin
 for (i in 0..n - 1) { /*...*/ }  // bad
 for (i in 0 until n) { /*...*/ }  // good
+```
 
-Using strings
+### Functions vs Properties
 
-Thích sử dụng các mẫu chuỗi để nối chuỗi.
+Trong một số trường hợp, các method không có đối số có thể hoán đổi cho nhau bằng các thuộc tính `read-only`. Mặc dù ngữ nghĩa tương tự nhau, nhưng có một số lợi ích sử dụng nhất định.
 
-Thích sử dụng chuỗi nhiều dòng thay vì nhúng \ n chuỗi thoát vào các ký tự chuỗi thông thường.
+Ưu tiên sử dụng một thuộc tính hơn một method khi việc tính toán là đơn giản
 
-Để duy trì thụt lề trong chuỗi nhiều dòng, hãy sử dụng trimIndent khi chuỗi kết quả không yêu cầu bất kỳ thụt lề nội bộ nào hoặc trimMargin khi yêu cầu thụt lề nội bộ:
+- không ném ra ngoại lệ
+- Chi phí bộ nhớ, ram để tính toán ít tài nguyên hơn (hoặc được lưu vào bộ nhớ cache trong lần chạy đầu tiên)
+- Trả về cùng một kết quả so với các lời gọi nếu trạng thái đối tượng không thay đổi
 
-assertEquals(
-    """
-    Foo
-    Bar
-    """.trimIndent(), 
-    value
-)
+### Using extension functions
+Nếu như bạn làm với việc tạo các lớp sử dụng Java, hãy tạo một package extension và tạo các file riêng biệt cho từng loại:
 
-val a = """if(a > 1) {
-          |    return a
-          |}""".trimMargin()
+extensions
+> ContextExtensions.kt
+***
 
-Functions vs Properties
+> ViewExtensions.kt
+***
 
-Trong một số trường hợp, các hàm không có đối số có thể hoán đổi cho nhau bằng các thuộc tính chỉ đọc. Mặc dù ngữ nghĩa tương tự nhau, nhưng có một số quy ước phong cách về thời điểm thích cái này hơn cái khác.
+> ...
 
-Ưu tiên một thuộc tính hơn một hàm khi thuật toán cơ bản:
+Chúng ta không sử dụng các extension function cho các function không liên quan.
 
-không ném
-rẻ để tính toán (hoặc được lưu vào bộ nhớ cache trong lần chạy đầu tiên)
-trả về cùng một kết quả so với các lời gọi nếu trạng thái đối tượng không thay đổi
-
-Using extension functions
-
-Sử dụng các chức năng mở rộng một cách phóng khoáng. Mỗi khi bạn có một hàm hoạt động chủ yếu trên một đối tượng, hãy cân nhắc đặt nó thành một hàm mở rộng chấp nhận đối tượng đó như một bộ thu. Để giảm thiểu ô nhiễm API, hãy hạn chế khả năng hiển thị của các chức năng mở rộng càng nhiều càng tốt. Nếu cần, hãy sử dụng các chức năng mở rộng cục bộ, chức năng mở rộng thành viên hoặc các chức năng mở rộng cấp cao nhất với khả năng hiển thị riêng tư.
-
-Using infix functions
-
-Chỉ khai báo một hàm dưới dạng infix khi nó hoạt động trên hai đối tượng có vai trò tương tự. Ví dụ tốt: và, sang, zip. Ví dụ xấu: thêm.
-
-Không khai báo một phương thức dưới dạng infix nếu nó làm thay đổi đối tượng nhận.
-
-Factory functions
-
-Nếu bạn khai báo một hàm gốc cho một lớp, hãy tránh đặt tên cho nó giống với chính lớp đó. Ưu tiên sử dụng một tên riêng để làm rõ lý do tại sao hoạt động của chức năng nhà máy là đặc biệt. Chỉ khi thực sự không có ngữ nghĩa đặc biệt, bạn có thể sử dụng cùng tên với lớp
-
-class Point(val x: Double, val y: Double) {
-    companion object {
-        fun fromPolar(angle: Double, radius: Double) = Point(...)
-    }
+```kotlin
+fun String.toUserProperties (): UserProperties {
+   return UserProperties (this.toUppercase ())
 }
+```
 
-Nếu bạn có một đối tượng có nhiều hàm tạo được nạp chồng không gọi các hàm tạo lớp cha khác nhau và không thể giảm xuống thành một hàm tạo duy nhất với các giá trị đối số mặc định, hãy thay thế các hàm tạo đã được nạp chồng bằng các hàm gốc.
+Một điều cần nhớ là chức năng này sẽ được cung cấp cho toàn bộ trong project của bạn (nếu bạn không đặt nó là private), đây cũng là một lý do tuyệt vời để không tạo một extension function.
 
-Platform types
+Nếu cần, hãy sử dụng các `local extension functions`, `member extension functions` hoặc `top-level extension functions` với khả năng hiển thị private
 
-Một hàm / phương thức công khai trả về một biểu thức của một loại nền tảng phải khai báo rõ ràng loại Kotlin của nó:
+### Using scope functions apply/with/run/also/let
 
-fun apiCall(): String = MyJavaApi.getProperty("name")
+Kotlin cung cấp nhiều chức năng khác nhau để thực thi một khối mã trong ngữ cảnh của một đối tượng nhất định: `let`, `run`, `with`, `apply`, và `also`.
 
-Bất kỳ thuộc tính nào (cấp độ gói hoặc cấp độ lớp) được khởi tạo bằng biểu thức của một loại nền tảng phải khai báo rõ ràng loại Kotlin của nó:
-
-class Person {
-    val name: String = MyJavaApi.getProperty("name")
-}
-
-Giá trị cục bộ được khởi tạo bằng biểu thức của loại nền tảng có thể có hoặc không có khai báo kiểu:
-
-fun main() {
-    val name = MyJavaApi.getProperty("name")
-    println(name)
-}
-
-Using scope functions apply/with/run/also/let
-
-Kotlin cung cấp nhiều chức năng khác nhau để thực thi một khối mã trong ngữ cảnh của một đối tượng nhất định: let, run, with, apply, và cả. Để biết hướng dẫn về cách chọn chức năng phạm vi phù hợp cho trường hợp của bạn, hãy tham khảo Chức năng phạm vi.
-
-Coding conventions for libraries
-
-Khi viết thư viện, bạn nên tuân theo một bộ quy tắc bổ sung để đảm bảo tính ổn định của API:
-
-Luôn chỉ định rõ ràng khả năng hiển thị của thành viên (để tránh vô tình làm lộ các khai báo dưới dạng API công khai)
-Luôn chỉ định rõ ràng kiểu trả về của hàm và kiểu thuộc tính (để tránh vô tình thay đổi kiểu trả về khi việc triển khai thay đổi)
-Cung cấp nhận xét KDoc cho tất cả các thành viên công khai, ngoại trừ các ghi đè không yêu cầu bất kỳ tài liệu mới nào (để hỗ trợ tạo tài liệu cho thư viện)
+* Thực thi lambda trên các non-null object: **let**
+* Giới thiệu một biểu thức dưới dạng biến trong phạm vi cục bộ: **let**
+* Cấu hình Object: **apply**
+* Cấu hình Object và tính toán kết quả: **run**
+* Chạy các câu lệnh trong đó một biểu thức được yêu cầu: non-extension **run**
+* Additional effects: **also**
+* Nhóm các function trên một đối tượng: **with**
