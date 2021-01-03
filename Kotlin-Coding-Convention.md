@@ -1,7 +1,11 @@
 # Guideline
 1. [Source code organization](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#source-code-organization)
-1. [Source code organization](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#source-code-organization)
-1. [Source code organization](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#source-code-organization)
+2. [Naming rules](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#naming-rules)
+3. [Formatting](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#formatting)
+4. [Modifiers](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#modifiers)
+5. [Trailing commas](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#trailing-commas)
+6. [Documentation comments](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#documentation-comments)
+7. [Idiomatic use of language features](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#idiomatic-use-of-language-features)
 
 ### Source file names
 
@@ -140,7 +144,7 @@ Ví dụ: `sort` là sắp xếp một collection, trong khi `sorted` là trả 
 
 ![image](https://scontent.fhan5-5.fna.fbcdn.net/v/t1.15752-9/132913239_189601412872109_7752107730559220254_n.png?_nc_cat=101&ccb=2&_nc_sid=ae9488&_nc_ohc=AOLi_mhgyBgAX9qgYMq&_nc_ht=scontent.fhan5-5.fna&oh=0539a167760ebf5aaedb109ba5ff3a5b&oe=60104104)
 
-### Formatting
+## Formatting
 
 Sử dụng bốn dấu cách (` `) để thụt lề. Không sử dụng tab.
 
@@ -217,10 +221,10 @@ ints.map { value -> value.toString() }
 > Nhưng với một số trường hợp sau
 * Toán tử `::` của tham chiếu thành viên.
 ```kotlin
-// WRONG!
+// WRONG
 val toString = Any :: toString
-// WRONG!
-val toString = Any :: toString
+// OKAY
+val toString = Any::toString
 ```
 * dấu `.` ngăn cách
 
@@ -228,8 +232,8 @@ val toString = Any :: toString
 // WRONG
 it . toString()
 
-// WRONG
-it . toString()
+// OKAY
+it.toString()
 ```
 * Toán tử khoảng cách `..` và `?.`
 
@@ -351,7 +355,139 @@ Sử dụng thụt lề thông thường (bốn dấu cách ` `) cho các tham s
 
 **Cơ sở lý luận**: Điều này đảm bảo rằng các thuộc tính được khai báo trong primary constructor có cùng một thụt đầu dòng với các thuộc tính được khai báo trong phần thân của một class.
 
-### Modifiers
+`
+
+### Expression body formatting
+
+* Nếu hàm có phần nội dung biểu thức mà dòng đầu tiên không nằm trên cùng dòng với phần khai báo, hãy đặt dấu = trên dòng đầu tiên và thụt lề phần nội dung biểu thức bốn dấu cách (` `).
+
+```kotlin
+fun f(x: String, y: String, z: String) =
+    veryLongFunctionCallWithManyWords(andLongParametersToo(), x, y, z)
+```
+
+### Property formatting
+
+* Đối với các thuộc tính `read-only` rất đơn giản, hãy xem xét định dạng trên một dòng:
+
+```kotlin
+val isEmpty: Boolean get() = size == 0
+```
+
+* Đối với các thuộc tính phức tạp hơn, hãy luôn đặt các từ khóa `get` và `set` trên các dòng riêng biệt:
+
+```kotlin
+val foo: String
+    get() { /*...*/ }
+```
+
+Đối với các thuộc tính có phương thức khởi tạo, nếu phương thức khởi tạo dài, hãy thêm dấu ngắt dòng sau dấu bằng `=` và thụt lề phương thức khởi tạo bốn dấu cách:
+
+```kotlin
+private val defaultCharset: Charset? =
+    EncodingRegistry.getInstance().getDefaultCharsetForPropertiesFiles(file)
+```
+
+### Formatting control flow statements
+
+Nếu điều kiện của câu lệnh if hoặc when là nhiều dòng, hãy luôn sử dụng dấu ngoặc nhọn xung quanh phần thân của câu lệnh. Thụt lề mỗi dòng tiếp theo của điều kiện bằng bốn dấu cách. Đặt dấu ngoặc đóng `(` của điều kiện cùng với dấu `}` trên một dòng riêng biệt:
+
+```kotlin
+if (!component.isSyncing &&
+    !hasAnyKotlinRuntimeInScope(module)
+) {
+    return createKotlinNotConfiguredPanel(module)
+}
+```
+
+Cơ sở lý luận: Căn chỉnh gọn gàng và tách biệt rõ ràng giữa điều kiện và nội dung câu lệnh
+
+Đặt các từ khóa `else`, `catch `, `finally `, cũng như từ khóa `while` của vòng lặp `do/while`, trên cùng một dòng với dấu ngoặc nhọn `{` trước:
+
+```kotlin
+if (condition) {
+    // body
+} else {
+    // else part
+}
+
+try {
+    // body
+} finally {
+    // cleanup
+}
+```
+
+* Trong câu lệnh when, nếu một nhánh có nhiều hơn một dòng, hãy xem xét tách nó khỏi các khối chữ hoa liền kề bằng một dòng trống:
+
+```kotlin
+private fun parsePropertyValue(propName: String, token: Token) {
+    when (token) {
+        is Token.ValueToken ->
+            callback.visitValue(propName, token.value)
+
+        Token.LBRACE -> { // ...
+        }
+    }
+}
+```
+
+* Đặt các nhánh ngắn trên cùng một hàng với điều kiện, không có dấu ngoặc nhọn.
+
+```kotlin
+when (foo) {
+    true -> bar() // good
+    false -> { baz() } // bad
+}
+```
+
+### Chained call wrapping
+
+* Khi chúng ta thực hiện liên tiếp việc gọi các method theo chuỗi, hãy đặt ký tự `.` hoặc dấu `?.` trên các dòng tiếp theo, với một thụt lề duy nhất bằng bốn khoảng trắng (` `):
+
+val anchor = owner
+    ?.firstChild!!
+    .siblings(forward = true)
+    .dropWhile { it is PsiComment || it is PsiWhiteSpace }
+
+* Lời gọi đầu tiên trong chuỗi thường phải có ngắt dòng trước nó, nhưng bạn có thể bỏ qua nó nếu mã của bạn có ý nghĩa hơn theo cách đó.
+
+### Lambda formatting
+
+* Trong biểu thức lambda, khoảng trắng nên được sử dụng xung quanh dấu ngoặc nhọn, cũng như xung quanh `->`, mục đích để phân tách các tham số khỏi phần thân. Nếu một lệnh gọi sử dụng một lambda duy nhất, nó phải được chuyển ra bên ngoài dấu ngoặc đơn bất cứ khi nào có thể.
+
+```kotlin
+list.filter { it > 10 }
+```
+
+* Nếu gán nhãn cho lambda, không đặt khoảng cách giữa nhãn và dấu ngoặc nhọn mở:
+
+```kotlin
+fun foo() {
+    ints.forEach lit@{
+        // ...
+    }
+}
+```
+
+* Khi khai báo tên tham số trong lambda nhiều dòng, hãy đặt tên trên dòng đầu tiên, tiếp theo là `->` và dòng mới:
+
+appendCommaSeparated(properties) { prop ->
+    val propertyValue = prop.get(obj)  // ...
+}
+
+* Nếu danh sách tham số quá dài để vừa trên một dòng, hãy đặt `->` trên một dòng riêng biệt:
+
+```kotlin
+foo {
+   context: Context,
+   environment: Env
+   ->
+   context.configureEnv(environment)
+}
+```
+
+## Modifiers
 
 1. Nếu một khai báo có nhiều modifiers, hãy luôn đặt chúng theo thứ tự sau:
 
