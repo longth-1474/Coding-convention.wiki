@@ -7,6 +7,8 @@
 6. [Documentation comments](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#documentation-comments)
 7. [Idiomatic use of language features](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#idiomatic-use-of-language-features)
 
+## Source code organization
+
 ### Source file names
 
 Nếu file Kotlin chứa một class duy nhất (có thể có các top-level declaration liên quan), tên của nó phải giống với tên của class, với phần mở rộng .kt được thêm vào. Nếu một file chứa nhiều class hoặc chỉ top-level declarations, hãy chọn tên mô tả những gì file chứa và đặt tên file cho phù hợp. Sử dụng chữ hoa [Camel case](https://en.wikipedia.org/wiki/Camel_case) (chữ cái đầu tiên của mỗi từ được viết hoa), ví dụ: **ProcessDeclarations.kt**
@@ -355,8 +357,6 @@ Sử dụng thụt lề thông thường (bốn dấu cách ` `) cho các tham s
 
 **Cơ sở lý luận**: Điều này đảm bảo rằng các thuộc tính được khai báo trong primary constructor có cùng một thụt đầu dòng với các thuộc tính được khai báo trong phần thân của một class.
 
-`
-
 ### Expression body formatting
 
 * Nếu hàm có phần nội dung biểu thức mà dòng đầu tiên không nằm trên cùng dòng với phần khai báo, hãy đặt dấu = trên dòng đầu tiên và thụt lề phần nội dung biểu thức bốn dấu cách (` `).
@@ -485,6 +485,36 @@ foo {
    ->
    context.configureEnv(environment)
 }
+```
+### Annotation formatting
+
+* Các chú thích thường được đặt trên các dòng riêng biệt, trước phần khai báo mà chúng được đính kèm và có cùng một thụt lề:
+
+```kotlin
+@Target(AnnotationTarget.PROPERTY)
+annotation class JsonExclude
+```
+
+* Các chú thích không có đối số có thể được đặt trên cùng một dòng:
+
+```kotlin
+@JsonExclude @JvmField
+var x: String
+```
+* Một chú thích đơn không có đối số có thể được đặt trên cùng một dòng với khai báo tương ứng:
+
+```kotlin
+@Test fun foo() { /*...*/ }
+```
+
+### File annotations
+
+Chú thích của file phải được đặt sau comment của file (nếu có), trước khai báo package và được phân biệt với package bằng một dòng trống (để nhấn mạnh thực tế là chúng được sử dụng cho file này chứ không phải phạm vi là package).
+```kotlin
+/** License, copyright and whatever */
+@file:JvmName("FooBar")
+
+package foo.bar
 ```
 
 ## Modifiers
@@ -519,168 +549,7 @@ private val foo: Foo
 
 Trừ khi bạn đang làm việc với một thư viện sẵn có, hãy bỏ qua các modifiers không cần thiết (ví dụ: `public`).
 
-### Annotation formatting
-
-* Các chú thích thường được đặt trên các dòng riêng biệt, trước phần khai báo mà chúng được đính kèm và có cùng một thụt lề:
-
-```kotlin
-@Target(AnnotationTarget.PROPERTY)
-annotation class JsonExclude
-```
-
-* Các chú thích không có đối số có thể được đặt trên cùng một dòng:
-
-```kotlin
-@JsonExclude @JvmField
-var x: String
-```
-* Một chú thích đơn không có đối số có thể được đặt trên cùng một dòng với khai báo tương ứng:
-
-```kotlin
-@Test fun foo() { /*...*/ }
-```
-
-## File annotations
-
-Chú thích của file phải được đặt sau comment của file (nếu có), trước khai báo package và được phân biệt với package bằng một dòng trống (để nhấn mạnh thực tế là chúng được sử dụng cho file này chứ không phải phạm vi là package).
-```kotlin
-/** License, copyright and whatever */
-@file:JvmName("FooBar")
-
-package foo.bar
-```
-
-### Expression body formatting
-
-* Nếu hàm có phần nội dung biểu thức mà dòng đầu tiên không nằm trên cùng dòng với phần khai báo, hãy đặt dấu = trên dòng đầu tiên và thụt lề phần nội dung biểu thức bốn dấu cách (` `).
-
-```kotlin
-fun f(x: String, y: String, z: String) =
-    veryLongFunctionCallWithManyWords(andLongParametersToo(), x, y, z)
-```
-
-### Property formatting
-
-* Đối với các thuộc tính `read-only` rất đơn giản, hãy xem xét định dạng trên một dòng:
-
-```kotlin
-val isEmpty: Boolean get() = size == 0
-```
-
-* Đối với các thuộc tính phức tạp hơn, hãy luôn đặt các từ khóa `get` và `set` trên các dòng riêng biệt:
-
-```kotlin
-val foo: String
-    get() { /*...*/ }
-```
-
-Đối với các thuộc tính có phương thức khởi tạo, nếu phương thức khởi tạo dài, hãy thêm dấu ngắt dòng sau dấu bằng `=` và thụt lề phương thức khởi tạo bốn dấu cách:
-
-```kotlin
-private val defaultCharset: Charset? =
-    EncodingRegistry.getInstance().getDefaultCharsetForPropertiesFiles(file)
-```
-
-### Formatting control flow statements
-
-Nếu điều kiện của câu lệnh if hoặc when là nhiều dòng, hãy luôn sử dụng dấu ngoặc nhọn xung quanh phần thân của câu lệnh. Thụt lề mỗi dòng tiếp theo của điều kiện bằng bốn dấu cách. Đặt dấu ngoặc đóng `(` của điều kiện cùng với dấu `}` trên một dòng riêng biệt:
-
-```kotlin
-if (!component.isSyncing &&
-    !hasAnyKotlinRuntimeInScope(module)
-) {
-    return createKotlinNotConfiguredPanel(module)
-}
-```
-
-Cơ sở lý luận: Căn chỉnh gọn gàng và tách biệt rõ ràng giữa điều kiện và nội dung câu lệnh
-
-Đặt các từ khóa `else`, `catch `, `finally `, cũng như từ khóa `while` của vòng lặp `do/while`, trên cùng một dòng với dấu ngoặc nhọn `{` trước:
-
-```kotlin
-if (condition) {
-    // body
-} else {
-    // else part
-}
-
-try {
-    // body
-} finally {
-    // cleanup
-}
-```
-
-* Trong câu lệnh when, nếu một nhánh có nhiều hơn một dòng, hãy xem xét tách nó khỏi các khối chữ hoa liền kề bằng một dòng trống:
-
-```kotlin
-private fun parsePropertyValue(propName: String, token: Token) {
-    when (token) {
-        is Token.ValueToken ->
-            callback.visitValue(propName, token.value)
-
-        Token.LBRACE -> { // ...
-        }
-    }
-}
-```
-
-* Đặt các nhánh ngắn trên cùng một hàng với điều kiện, không có dấu ngoặc nhọn.
-
-```kotlin
-when (foo) {
-    true -> bar() // good
-    false -> { baz() } // bad
-}
-```
-
-### Chained call wrapping
-
-* Khi chúng ta thực hiện liên tiếp việc gọi các method theo chuỗi, hãy đặt ký tự `.` hoặc dấu `?.` trên các dòng tiếp theo, với một thụt lề duy nhất bằng bốn khoảng trắng (` `):
-
-val anchor = owner
-    ?.firstChild!!
-    .siblings(forward = true)
-    .dropWhile { it is PsiComment || it is PsiWhiteSpace }
-
-* Lời gọi đầu tiên trong chuỗi thường phải có ngắt dòng trước nó, nhưng bạn có thể bỏ qua nó nếu mã của bạn có ý nghĩa hơn theo cách đó.
-
-### Lambda formatting
-
-* Trong biểu thức lambda, khoảng trắng nên được sử dụng xung quanh dấu ngoặc nhọn, cũng như xung quanh `->`, mục đích để phân tách các tham số khỏi phần thân. Nếu một lệnh gọi sử dụng một lambda duy nhất, nó phải được chuyển ra bên ngoài dấu ngoặc đơn bất cứ khi nào có thể.
-
-```kotlin
-list.filter { it > 10 }
-```
-
-* Nếu gán nhãn cho lambda, không đặt khoảng cách giữa nhãn và dấu ngoặc nhọn mở:
-
-```kotlin
-fun foo() {
-    ints.forEach lit@{
-        // ...
-    }
-}
-```
-
-* Khi khai báo tên tham số trong lambda nhiều dòng, hãy đặt tên trên dòng đầu tiên, tiếp theo là `->` và dòng mới:
-
-appendCommaSeparated(properties) { prop ->
-    val propertyValue = prop.get(obj)  // ...
-}
-
-* Nếu danh sách tham số quá dài để vừa trên một dòng, hãy đặt `->` trên một dòng riêng biệt:
-
-```kotlin
-foo {
-   context: Context,
-   environment: Env
-   ->
-   context.configureEnv(environment)
-}
-```
-
-### Trailing commas
+## Trailing commas
 
 `Trailing commas` là một ký tự `,` ở element cuối cùng trong một chuỗi các element
 
@@ -880,7 +749,7 @@ fun printMeanValue() {
 printMeanValue()
 ```
 
-### Documentation comments
+## Documentation comments
 
 * Đối với các nhận xét về document dài hơn, hãy đặt phần mở đầu `/**` trên một dòng riêng biệt và bắt đầu mỗi dòng tiếp theo bằng dấu `*`:
 
