@@ -1,4 +1,7 @@
-## Source code organization
+# Guideline
+1. [Source code organization](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#source-code-organization)
+1. [Source code organization](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#source-code-organization)
+1. [Source code organization](https://github.com/longth-1474/Coding-convention/wiki/Kotlin-Coding-Convention#source-code-organization)
 
 ### Source file names
 
